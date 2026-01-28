@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Fitness & Diet Planner</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .form-section {
+            display: none;
+        }
+
+        .form-section.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .radio-option {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .radio-option input[type="radio"] {
+            display: none;
+        }
+
+        .radio-option label {
+            display: block;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .radio-option input[type="radio"]:checked + label {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.3s;
+            margin-right: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+        }
+
+        .results {
+            display: none;
+        }
+
+        .results.active {
+            display: block;
+        }
+
+        .plan-section {
+            margin-bottom: 30px;
+        }
+
+        .plan-section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .workout-day {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .workout-day h4 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .exercise-item {
+            padding: 8px 0;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .meal-plan {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .meal-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #764ba2;
+        }
+
+        .meal-card h4 {
+            color: #764ba2;
+            margin-bottom: 10px;
+        }
+
+        .nutrition-info {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-card h4 {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            opacity: 0.9;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .radio-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏋️ AI Fitness & Diet Planner</h1>
+            <p>Personalized workout and nutrition plans powered by AI</p>
+        </div>
+
+        <div class="card">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 25%"></div>
+            </div>
+
+            <!-- Step 1: Basic Info -->
+            <div class="form-section active" id="step1">
+                <h2>Step 1: Basic Information</h2>
+                <div class="form-group">
+                    <label>Age</label>
+                    <input type="number" id="age" min="15" max="100" placeholder="Enter your age">
+                </div>
+                <div class="form-group">
+                    <label>Gender</label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" id="male" name="gender" value="male">
+                            <label for="male">Male</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="female" name="gender" value="female">
+                            <label for="female">Female</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="other" name="gender" value="other">
+                            <label for="other">Other</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Height (cm)</label>
+                    <input type="number" id="height" min="100" max="250" placeholder="Enter your height">
+                </div>
+                <div class="form-group">
+                    <label>Weight (kg)</label>
+                    <input type="number" id="weight" min="30" max="300" placeholder="Enter your current weight">
+                </div>
+                <button class="btn" onclick="nextStep(2)">Next →</button>
+            </div>
+
+            <!-- Step 2: Fitness Goals -->
+            <div class="form-section" id="step2">
+                <h2>Step 2: Fitness Goals</h2>
+                <div class="form-group">
+                    <label>Primary Goal</label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" id="weightLoss" name="goal" value="weight_loss">
+                            <label for="weightLoss">Weight Loss</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="muscleGain" name="goal" value="muscle_gain">
+                            <label for="muscleGain">Muscle Gain</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="maintenance" name="goal" value="maintenance">
+                            <label for="maintenance">Maintenance</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Activity Level</label>
+                    <select id="activityLevel">
+                        <option value="sedentary">Sedentary (little or no exercise)</option>
+                        <option value="light">Light (exercise 1-3 days/week)</option>
+                        <option value="moderate">Moderate (exercise 3-5 days/week)</option>
+                        <option value="active">Active (exercise 6-7 days/week)</option>
+                        <option value="very_active">Very Active (intense exercise daily)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Available Workout Time (minutes/day)</label>
+                    <input type="number" id="workoutTime" min="15" max="180" placeholder="e.g., 45">
+                </div>
+                <div class="form-group">
+                    <label>Available Equipment</label>
+                    <select id="equipment" multiple size="5">
+                        <option value="none">No Equipment (Bodyweight)</option>
+                        <option value="dumbbells">Dumbbells</option>
+                        <option value="barbell">Barbell</option>
+                        <option value="gym">Full Gym Access</option>
+                        <option value="resistance_bands">Resistance Bands</option>
+                    </select>
+                    <small style="color: #666;">Hold Ctrl/Cmd to select multiple</small>
+                </div>
+                <button class="btn btn-secondary" onclick="prevStep(1)">← Back</button>
+                <button class="btn" onclick="nextStep(3)">Next →</button>
+            </div>
+
+            <!-- Step 3: Diet Preferences -->
+            <div class="form-section" id="step3">
+                <h2>Step 3: Diet Preferences</h2>
+                <div class="form-group">
+                    <label>Diet Type</label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" id="veg" name="diet" value="vegetarian">
+                            <label for="veg">Vegetarian</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="nonveg" name="diet" value="non_vegetarian">
+                            <label for="nonveg">Non-Vegetarian</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="vegan" name="diet" value="vegan">
+                            <label for="vegan">Vegan</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Food Budget (per day)</label>
+                    <select id="budget">
+                        <option value="low">Low (₹100-200)</option>
+                        <option value="medium">Medium (₹200-400)</option>
+                        <option value="high">High (₹400+)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Regional Cuisine Preference</label>
+                    <select id="cuisine">
+                        <option value="indian">Indian</option>
+                        <option value="western">Western</option>
+                        <option value="mixed">Mixed</option>
+                        <option value="mediterranean">Mediterranean</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Food Allergies/Restrictions (Optional)</label>
+                    <textarea id="allergies" rows="3" placeholder="e.g., lactose intolerant, nut allergy"></textarea>
+                </div>
+                <button class="btn btn-secondary" onclick="prevStep(2)">← Back</button>
+                <button class="btn" onclick="generatePlan()">Generate My Plan 🚀</button>
+            </div>
+
+            <!-- Results Section -->
+            <div class="results" id="results">
+                <h2>Your Personalized Plan</h2>
+                
+                <div class="stats-grid" id="statsGrid">
+                    <!-- Stats will be inserted here -->
+                </div>
+
+                <div class="plan-section">
+                    <h3>🏋️ Weekly Workout Plan</h3>
+                    <div id="workoutPlan">
+                        <!-- Workout plan will be inserted here -->
+                    </div>
+                </div>
+
+                <div class="plan-section">
+                    <h3>🥗 Daily Meal Plan</h3>
+                    <div class="meal-plan" id="mealPlan">
+                        <!-- Meal plan will be inserted here -->
+                    </div>
+                </div>
+
+                <div class="plan-section">
+                    <h3>📊 Nutrition Summary</h3>
+                    <div class="nutrition-info" id="nutritionSummary">
+                        <!-- Nutrition info will be inserted here -->
+                    </div>
+                </div>
+
+                <button class="btn" onclick="downloadPlan()">Download Plan (PDF)</button>
+                <button class="btn btn-secondary" onclick="resetForm()">Create New Plan</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        let userData = {};
+
+        function nextStep(step) {
+            if (!validateStep(currentStep)) {
+                return;
+            }
+            
+            document.getElementById('step' + currentStep).classList.remove('active');
+            document.getElementById('step' + step).classList.add('active');
+            currentStep = step;
+            updateProgress();
+        }
+
+        function prevStep(step) {
+            document.getElementById('step' + currentStep).classList.remove('active');
+            document.getElementById('step' + step).classList.add('active');
+            currentStep = step;
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const progress = (currentStep / 3) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function validateStep(step) {
+            if (step === 1) {
+                const age = document.getElementById('age').value;
+                const gender = document.querySelector('input[name="gender"]:checked');
+                const height = document.getElementById('height').value;
+                const weight = document.getElementById('weight').value;
+
+                if (!age || !gender || !height || !weight) {
+                    alert('Please fill all fields in this step');
+                    return false;
+                }
+            } else if (step === 2) {
+                const goal = document.querySelector('input[name="goal"]:checked');
+                const workoutTime = document.getElementById('workoutTime').value;
+
+                if (!goal || !workoutTime) {
+                    alert('Please fill all required fields');
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        function collectUserData() {
+            const equipment = Array.from(document.getElementById('equipment').selectedOptions)
+                .map(option => option.value);
+
+            userData = {
+                age: parseInt(document.getElementById('age').value),
+                gender: document.querySelector('input[name="gender"]:checked').value,
+                height: parseInt(document.getElementById('height').value),
+                weight: parseInt(document.getElementById('weight').value),
+                goal: document.querySelector('input[name="goal"]:checked').value,
+                activityLevel: document.getElementById('activityLevel').value,
+                workoutTime: parseInt(document.getElementById('workoutTime').value),
+                equipment: equipment,
+                diet: document.querySelector('input[name="diet"]:checked').value,
+                budget: document.getElementById('budget').value,
+                cuisine: document.getElementById('cuisine').value,
+                allergies: document.getElementById('allergies').value
+            };
+
+            return userData;
+        }
+
+        function calculateBMR(data) {
+            // Mifflin-St Jeor Equation
+            let bmr;
+            if (data.gender === 'male') {
+                bmr = 10 * data.weight + 6.25 * data.height - 5 * data.age + 5;
+            } else {
+                bmr = 10 * data.weight + 6.25 * data.height - 5 * data.age - 161;
+            }
+            return bmr;
+        }
+
+        function calculateTDEE(bmr, activityLevel) {
+            const multipliers = {
+                sedentary: 1.2,
+                light: 1.375,
+                moderate: 1.55,
+                active: 1.725,
+                very_active: 1.9
+            };
+            return bmr * multipliers[activityLevel];
+        }
+
+        function calculateTargetCalories(tdee, goal) {
+            if (goal === 'weight_loss') {
+                return tdee - 500; // 500 calorie deficit
+            } else if (goal === 'muscle_gain') {
+                return tdee + 300; // 300 calorie surplus
+            }
+            return tdee;
+        }
+
+        function calculateMacros(calories, goal) {
+            let protein, carbs, fat;
+            
+            if (goal === 'muscle_gain') {
+                protein = Math.round((calories * 0.30) / 4); // 30% protein
+                fat = Math.round((calories * 0.25) / 9); // 25% fat
+                carbs = Math.round((calories * 0.45) / 4); // 45% carbs
+            } else if (goal === 'weight_loss') {
+                protein = Math.round((calories * 0.35) / 4); // 35% protein
+                fat = Math.round((calories * 0.30) / 9); // 30% fat
+                carbs = Math.round((calories * 0.35) / 4); // 35% carbs
+            } else {
+                protein = Math.round((calories * 0.25) / 4);
+                fat = Math.round((calories * 0.30) / 9);
+                carbs = Math.round((calories * 0.45) / 4);
+            }
+
+            return { protein, carbs, fat };
+        }
+
+        function generateWorkoutPlan(data) {
+            const workouts = {
+                weight_loss: {
+                    cardio_focus: [
+                        {
+                            day: 'Monday',
+                            exercises: [
+                                { name: 'Warm-up (Jumping Jacks)', sets: '1', reps: '5 min' },
+                                { name: 'Running/Jogging', sets: '1', reps: '20 min' },
+                                { name: 'Burpees', sets: '3', reps: '15' },
+                                { name: 'Mountain Climbers', sets: '3', reps: '20' },
+                                { name: 'Cool-down Stretch', sets: '1', reps: '5 min' }
+                            ]
+                        },
+                        {
+                            day: 'Wednesday',
+                            exercises: [
+                                { name: 'Jump Rope', sets: '3', reps: '3 min' },
+                                { name: 'High Knees', sets: '3', reps: '30 sec' },
+                                { name: 'Squats', sets: '4', reps: '20' },
+                                { name: 'Push-ups', sets: '3', reps: '15' },
+                                { name: 'Plank', sets: '3', reps: '45 sec' }
+                            ]
+                        },
+                        {
+                            day: 'Friday',
+                            exercises: [
+                                { name: 'Cycling/Elliptical', sets: '1', reps: '25 min' },
+                                { name: 'Lunges', sets: '3', reps: '15 each leg' },
+                                { name: 'Tricep Dips', sets: '3', reps: '12' },
+                                { name: 'Russian Twists', sets: '3', reps: '20' },
+                                { name: 'Stretching', sets: '1', reps: '10 min' }
+                            ]
+                        }
+                    ]
+                },
+                muscle_gain: {
+                    strength_focus: [
+                        {
+                            day: 'Monday - Chest & Triceps',
+                            exercises: [
+                                { name: 'Bench Press', sets: '4', reps: '8-10' },
+                                { name: 'Incline Dumbbell Press', sets: '3', reps: '10-12' },
+                                { name: 'Cable Flyes', sets: '3', reps: '12-15' },
+                                { name: 'Tricep Pushdowns', sets: '3', reps: '12' },
+                                { name: 'Overhead Tricep Extension', sets: '3', reps: '10-12' }
+                            ]
+                        },
+                        {
+                            day: 'Wednesday - Back & Biceps',
+                            exercises: [
+                                { name: 'Deadlifts', sets: '4', reps: '6-8' },
+                                { name: 'Pull-ups', sets: '3', reps: '8-10' },
+                                { name: 'Barbell Rows', sets: '4', reps: '10' },
+                                { name: 'Dumbbell Curls', sets: '3', reps: '12' },
+                                { name: 'Hammer Curls', sets: '3', reps: '12' }
+                            ]
+                        },
+                        {
+                            day: 'Friday - Legs & Shoulders',
+                            exercises: [
+                                { name: 'Squats', sets: '4', reps: '8-10' },
+                                { name: 'Leg Press', sets: '3', reps: '12' },
+                                { name: 'Romanian Deadlifts', sets: '3', reps: '10' },
+                                { name: 'Shoulder Press', sets: '4', reps: '10' },
+                                { name: 'Lateral Raises', sets: '3', reps: '15' }
+                            ]
+                        }
+                    ]
+                },
+                maintenance: {
+                    balanced: [
+                        {
+                            day: 'Monday - Full Body',
+                            exercises: [
+                                { name: 'Squats', sets: '3', reps: '12' },
+                                { name: 'Push-ups', sets: '3', reps: '15' },
+                                { name: 'Dumbbell Rows', sets: '3', reps: '12' },
+                                { name: 'Lunges', sets: '3', reps: '10 each' },
+                                { name: 'Plank', sets: '3', reps: '60 sec' }
+                            ]
+                        },
+                        {
+                            day: 'Wednesday - Cardio & Core',
+                            exercises: [
+                                { name: 'Jogging', sets: '1', reps: '20 min' },
+                                { name: 'Bicycle Crunches', sets: '3', reps: '20' },
+                                { name: 'Leg Raises', sets: '3', reps: '15' },
+                                { name: 'Mountain Climbers', sets: '3', reps: '30 sec' },
+                                { name: 'Side Plank', sets: '3', reps: '30 sec each' }
+                            ]
+                        },
+                        {
+                            day: 'Friday - Strength',
+                            exercises: [
+                                { name: 'Deadlifts', sets: '3', reps: '10' },
+                                { name: 'Bench Press', sets: '3', reps: '12' },
+                                { name: 'Pull-ups', sets: '3', reps: '8' },
+                                { name: 'Shoulder Press', sets: '3', reps: '12' },
+                                { name: 'Stretching', sets: '1', reps: '10 min' }
+                            ]
+                        }
+                    ]
+                }
+            };
+
+            // Select appropriate workout based on goal
+            let selectedWorkout;
+            if (data.goal === 'weight_loss') {
+                selectedWorkout = workouts.weight_loss.cardio_focus;
+            } else if (data.goal === 'muscle_gain') {
+                selectedWorkout = workouts.muscle_gain.strength_focus;
+            } else {
+                selectedWorkout = workouts.maintenance.balanced;
+            }
+
+            return selectedWorkout;
+        }
+
+        function generateMealPlan(data, calories, macros) {
+            const mealPlans = {
+                vegetarian: {
+                    indian: {
+                        breakfast: {
+                            name: 'Vegetable Poha with Sprouts',
+                            items: ['Poha (150g)', 'Mixed vegetables', 'Moong sprouts (50g)', 'Green tea'],
+                            calories: Math.round(calories * 0.25)
+                        },
+                        lunch: {
+                            name: 'Dal, Roti, Sabzi & Curd',
+                            items: ['2 Whole wheat roti', 'Dal (1 cup)', 'Mixed veg sabzi', 'Curd (100g)', 'Salad'],
+                            calories: Math.round(calories * 0.35)
+                        },
+                        snack: {
+                            name: 'Protein Smoothie',
+                            items: ['Banana', 'Peanut butter (1 tbsp)', 'Milk (200ml)', 'Oats (30g)'],
+                            calories: Math.round(calories * 0.15)
+                        },
+                        dinner: {
+                            name: 'Paneer Bhurji with Roti',
+                            items: ['Paneer (100g)', '2 Roti', 'Green vegetables', 'Salad'],
+                            calories: Math.round(calories * 0.25)
+                        }
+                    }
+                },
+                non_vegetarian: {
+                    indian: {
+                        breakfast: {
+                            name: 'Egg Omelette with Toast',
+                            items: ['3 Eggs', '2 Whole wheat bread', 'Vegetables', 'Green tea'],
+                            calories: Math.round(calories * 0.25)
+                        },
+                        lunch: {
+                            name: 'Chicken Curry with Rice',
+                            items: ['Chicken breast (150g)', 'Brown rice (150g)', 'Dal', 'Salad', 'Curd'],
+                            calories: Math.round(calories * 0.35)
+                        },
+                        snack: {
+                            name: 'Boiled Eggs & Nuts',
+                            items: ['2 Boiled eggs', 'Mixed nuts (30g)', 'Apple'],
+                            calories: Math.round(calories * 0.15)
+                        },
+                        dinner: {
+                            name: 'Grilled Fish with Vegetables',
+                            items: ['Fish fillet (150g)', 'Roasted vegetables', '1 Roti', 'Salad'],
+                            calories: Math.round(calories * 0.25)
+                        }
+                    }
+                },
+                vegan: {
+                    indian: {
+                        breakfast: {
+                            name: 'Oats Upma with Tofu',
+                            items: ['Oats (80g)', 'Tofu (50g)', 'Vegetables', 'Almond milk'],
+                            calories: Math.round(calories * 0.25)
+                        },
+                        lunch: {
+                            name: 'Chickpea Curry with Roti',
+                            items: ['Chickpeas (150g)', '2 Roti', 'Mixed vegetables', 'Salad'],
+                            calories: Math.round(calories * 0.35)
+                        },
+                        snack: {
+                            name: 'Hummus with Vegetables',
+                            items: ['Hummus (100g)', 'Carrot sticks', 'Cucumber', 'Almonds (20g)'],
+                            calories: Math.round(calories * 0.15)
+                        },
+                        dinner: {
+                            name: 'Lentil Dal with Quinoa',
+                            items: ['Mixed dal (1 cup)', 'Quinoa (100g)', 'Stir-fried vegetables', 'Salad'],
+                            calories: Math.round(calories * 0.25)
+                        }
+                    }
+                }
+            };
+
+            const plan = mealPlans[data.diet][data.cuisine] || mealPlans[data.diet].indian;
+            return plan;
+        }
+
+        function generatePlan() {
+            if (!validateStep(3)) {
+                return;
+            }
+
+            const data = collectUserData();
+            
+            // Calculate nutritional requirements
+            const bmr = calculateBMR(data);
+            const tdee = calculateTDEE(bmr, data.activityLevel);
+            const targetCalories = calculateTargetCalories(tdee, data.goal);
+            const macros = calculateMacros(targetCalories, data.goal);
+            
+            // Generate plans
+            const workoutPlan = generateWorkoutPlan(data);
+            const mealPlan = generateMealPlan(data, targetCalories, macros);
+
+            // Display stats
+            displayStats(bmr, tdee, targetCalories, macros);
+            
+            // Display workout plan
+            displayWorkoutPlan(workoutPlan);
+            
+            // Display meal plan
+            displayMealPlan(mealPlan);
+            
+            // Display nutrition summary
+            displayNutritionSummary(targetCalories, macros);
+
+            // Show results
+            document.getElementById('step3').classList.remove('active');
+            document.getElementById('results').classList.add('active');
+            updateProgress();
+        }
+
+        function displayStats(bmr, tdee, targetCalories, macros) {
+            const bmi = (userData.weight / Math.pow(userData.height / 100, 2)).toFixed(1);
+            
+            const statsHTML = `
+                <div class="stat-card">
+                    <h4>${bmi}</h4>
+                    <p>BMI</p>
+                </div>
+                <div class="stat-card">
+                    <h4>${Math.round(bmr)}</h4>
+                    <p>BMR (cal/day)</p>
+                </div>
+                <div class="stat-card">
+                    <h4>${Math.round(tdee)}</h4>
+                    <p>TDEE (cal/day)</p>
+                </div>
+                <div class="stat-card">
+                    <h4>${Math.round(targetCalories)}</h4>
+                    <p>Target Calories</p>
+                </div>
+            `;
+            
+            document.getElementById('statsGrid').innerHTML = statsHTML;
+        }
+
+        function displayWorkoutPlan(workoutPlan) {
+            let html = '';
+            
+            workoutPlan.forEach(day => {
+                html += `
+                    <div class="workout-day">
+                        <h4>${day.day}</h4>
+                        ${day.exercises.map(ex => `
+                            <div class="exercise-item">
+                                <span><strong>${ex.name}</strong></span>
+                                <span>${ex.sets} sets × ${ex.reps}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            });
+            
+            document.getElementById('workoutPlan').innerHTML = html;
+        }
+
+        function displayMealPlan(mealPlan) {
+            const meals = ['breakfast', 'lunch', 'snack', 'dinner'];
+            let html = '';
+            
+            meals.forEach(mealType => {
+                const meal = mealPlan[mealType];
+                html += `
+                    <div class="meal-card">
+                        <h4>${mealType.charAt(0).toUpperCase() + mealType.slice(1)}</h4>
+                        <p><strong>${meal.name}</strong></p>
+                        <ul style="margin-top: 10px; padding-left: 20px;">
+                            ${meal.items.map(item => `<li>${item}</li>`).join('')}
+                        </ul>
+                        <p style="margin-top: 10px; color: #667eea;"><strong>~${meal.calories} calories</strong></p>
+                    </div>
+                `;
+            });
+            
+            document.getElementById('mealPlan').innerHTML = html;
+        }
+
+        function displayNutritionSummary(calories, macros) {
+            const html = `
+                <h4>Daily Macronutrient Targets</h4>
+                <p><strong>Total Calories:</strong> ${Math.round(calories)} kcal</p>
+                <p><strong>Protein:</strong> ${macros.protein}g (${Math.round(macros.protein * 4 / calories * 100)}%)</p>
+                <p><strong>Carbohydrates:</strong> ${macros.carbs}g (${Math.round(macros.carbs * 4 / calories * 100)}%)</p>
+                <p><strong>Fats:</strong> ${macros.fat}g (${Math.round(macros.fat * 9 / calories * 100)}%)</p>
+                <p style="margin-top: 15px; color: #666;"><em>💡 Tip: Track your meals and adjust portions to meet these targets. Stay hydrated with 3-4 liters of water daily!</em></p>
+            `;
+            
+            document.getElementById('nutritionSummary').innerHTML = html;
+        }
+
+        function downloadPlan() {
+            alert('PDF download feature would require backend integration. For now, you can print this page (Ctrl+P) or take screenshots!');
+        }
+
+        function resetForm() {
+            location.reload();
+        }
+    </script>
+</body>
+</html>
